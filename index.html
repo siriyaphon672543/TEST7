@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คุณเป็นนักรับมือความผิดพลาดสายไหน?</title>
+
+<style>
+@font-face {
+  font-family: 'Maaja';
+  src: url('fonts/maaja.ttf') format('truetype');
+}
+
+body {
+  font-family: 'Maaja', sans-serif;
+  background-image: url("images/2.png");
+  background-size: cover;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+* { box-sizing: border-box; }
+
+.container{
+    width:90%;
+    max-width:800px;
+    margin:auto;
+    padding-top:40px;
+}
+
+h1{
+    text-align:center;
+}
+
+.question{
+    font-size:clamp(20px,5vw,30px);
+    text-align:center;
+}
+
+.answer-btn{
+    width:100%;
+    display:block;
+    margin:12px auto;
+    font-size:clamp(16px,4vw,24px);
+    padding:14px;
+    border-radius:12px;
+    cursor:pointer;
+}
+
+#result{
+    text-align:center;
+}
+
+#resultImage{
+    width:100%;
+    max-width:450px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>คุณเป็นนักรับมือความผิดพลาดสายไหน?</h1>
+
+<div id="quiz">
+    <div id="progress"></div>
+    <div id="question"></div>
+    <div id="answers"></div>
+</div>
+
+<div id="result" style="display:none;">
+    <img id="resultImage">
+    <h2 id="resultTitle"></h2>
+    <p id="resultDescription"></p>
+
+    <button onclick="downloadImage()">บันทึกรูปผลลัพธ์</button>
+    <button onclick="shareResult()">แชร์ไป Instagram</button>
+</div>
+
+</div>
+
+<script>
+
+// =======================
+// ✅ คำถามครบทั้งชุด
+// =======================
+const questions = [
+{
+question:"เมื่อคุณทำคะแนนสอบได้น้อยกว่าที่คาดหวัง",
+answers:[
+{text:"รู้สึกแย่และคิดว่าตัวเองไม่เก่งพอ",type:"A"},
+{text:"วิเคราะห์ว่าพลาดตรงไหนและวางแผนแก้ไข",type:"B"},
+{text:"ปล่อยผ่าน ไม่อยากคิดถึงเรื่องนั้น",type:"C"},
+{text:"ขอคำแนะนำจากครูหรือเพื่อนทันที",type:"D"}
+]
+},
+{
+question:"เมื่อทำงานกลุ่มผิดพลาดจนส่งผลต่อทีม",
+answers:[
+{text:"โทษตัวเองอยู่หลายวัน",type:"A"},
+{text:"ยอมรับความผิดและช่วยหาทางแก้ไข",type:"B"},
+{text:"พยายามหลีกเลี่ยงการพูดถึงเรื่องนั้น",type:"C"},
+{text:"ขอความร่วมมือจากเพื่อนเพื่อแก้ปัญหา",type:"D"}
+]
+},
+{
+question:"หากต้องลองทำสิ่งใหม่ที่มีโอกาสล้มเหลว",
+answers:[
+{text:"ไม่ค่อยกล้าลอง เพราะกลัวผิดพลาด",type:"A"},
+{text:"กล้าลอง เพราะมองว่าเป็นโอกาสเรียนรู้",type:"B"},
+{text:"ลองบ้างไม่ลองบ้าง ขึ้นอยู่กับสถานการณ์",type:"C"},
+{text:"ลองถ้ามีคนช่วยหรือคอยแนะนำ",type:"D"}
+]
+},
+{
+question:"เมื่อถูกวิจารณ์เกี่ยวกับผลงาน",
+answers:[
+{text:"รู้สึกเสียใจและเก็บมาคิดมาก",type:"A"},
+{text:"รับฟังและนำไปปรับปรุง",type:"B"},
+{text:"ฟังบ้างไม่ฟังบ้าง",type:"C"},
+{text:"ถามเพิ่มเติมเพื่อเข้าใจและพัฒนาตนเอง",type:"D"}
+]
+},
+{
+question:"เมื่อทำผิดซ้ำในเรื่องเดิม",
+answers:[
+{text:"หมดกำลังใจ",type:"A"},
+{text:"หาวิธีใหม่แก้ปัญหา",type:"B"},
+{text:"มองว่าเป็นเรื่องปกติ",type:"C"},
+{text:"ขอความช่วยเหลือจากคนที่ทำได้ดีกว่า",type:"D"}
+]
+},
+{
+question:"คุณคิดว่าความผิดพลาดคืออะไร?",
+answers:[
+{text:"หลักฐานว่าตนเองยังไม่เก่ง",type:"A"},
+{text:"โอกาสในการเรียนรู้และพัฒนา",type:"B"},
+{text:"เรื่องที่ทุกคนต้องเจอ",type:"C"},
+{text:"สิ่งที่แก้ไขได้ด้วยความร่วมมือ",type:"D"}
+]
+},
+{
+question:"หลังจากล้มเหลวครั้งใหญ่ คุณมักจะ...",
+answers:[
+{text:"ใช้เวลานานกว่าจะกลับมาได้",type:"A"},
+{text:"กลับมาสู้ใหม่พร้อมบทเรียน",type:"B"},
+{text:"ลืมแล้วเดินหน้าต่อ",type:"C"},
+{text:"คุยกับคนรอบข้างเพื่อฟื้นกำลังใจ",type:"D"}
+]
+},
+{
+question:"เวลามีคนอื่นทำผิดพลาด",
+answers:[
+{text:"เข้าใจเพราะเคยผิดพลาดเหมือนกัน",type:"A"},
+{text:"ช่วยวิเคราะห์และพัฒนา",type:"B"},
+{text:"มองว่าเป็นเรื่องธรรมดา",type:"C"},
+{text:"ให้กำลังใจ",type:"D"}
+]
+},
+{
+question:"เมื่อเห็นเพื่อนสำเร็จในสิ่งที่เราล้มเหลว",
+answers:[
+{text:"รู้สึกด้อยกว่า",type:"A"},
+{text:"ใช้เป็นแรงบันดาลใจ",type:"B"},
+{text:"ไม่คิดมาก",type:"C"},
+{text:"ขอคำแนะนำจากเขา",type:"D"}
+]
+},
+{
+question:"หากได้แก้ไขงานที่เคยผิดพลาด",
+answers:[
+{text:"กังวลว่าจะผิดอีก",type:"A"},
+{text:"เป็นโอกาสพัฒนา",type:"B"},
+{text:"ทำไปตามหน้าที่",type:"C"},
+{text:"ปรึกษาคนอื่นก่อน",type:"D"}
+]
+}
+];
+
+let current = 0;
+let score = {A:0,B:0,C:0,D:0};
+
+// =======================
+function load(){
+    const q = questions[current];
+
+    document.getElementById("progress").innerText =
+        `ข้อ ${current+1}/${questions.length}`;
+
+    document.getElementById("question").innerText = q.question;
+
+    const box = document.getElementById("answers");
+    box.innerHTML = "";
+
+    q.answers.forEach(a=>{
+        const btn = document.createElement("button");
+        btn.className = "answer-btn";
+        btn.innerText = a.text;
+
+        btn.onclick = ()=>{
+            score[a.type]++;
+            current++;
+            current < questions.length ? load() : result();
+        };
+
+        box.appendChild(btn);
+    });
+}
+
+// =======================
+function result(){
+    document.getElementById("quiz").style.display="none";
+    document.getElementById("result").style.display="block";
+
+    const type = Object.keys(score)
+        .reduce((a,b)=>score[a]>score[b]?a:b);
+
+    const map = {
+        A:{t:"Self Critic",img:"images/TheSelf-Critic.png"},
+        B:{t:"Growth Seeker",img:"images/TheGrowthSeeker.png"},
+        C:{t:"Easy Mover",img:"images/TheEasyMover.png"},
+        D:{t:"Collaborator",img:"images/TheCollaborator.png"}
+    };
+
+    document.getElementById("resultTitle").innerText = map[type].t;
+    document.getElementById("resultImage").src = map[type].img;
+}
+
+// =======================
+// ดาวน์โหลด
+function downloadImage(){
+    const img = document.getElementById("resultImage");
+    const a = document.createElement("a");
+    a.href = img.src;
+    a.download = "result.png";
+    a.click();
+}
+
+// =======================
+// แชร์มือถือจริง
+async function shareResult(){
+    const img = document.getElementById("resultImage");
+
+    try{
+        const res = await fetch(img.src);
+        const blob = await res.blob();
+        const file = new File([blob],"result.png",{type:blob.type});
+
+        if(navigator.canShare && navigator.canShare({files:[file]})){
+            await navigator.share({
+                files:[file],
+                title:"ผลลัพธ์ของฉัน",
+                text:"ลองทำแบบทดสอบนี้"
+            });
+        }else{
+            window.location.href="instagram://app";
+        }
+    }catch(e){
+        alert("เครื่องนี้ยังไม่รองรับ");
+    }
+}
+
+load();
+
+</script>
+
+</body>
+</html>
